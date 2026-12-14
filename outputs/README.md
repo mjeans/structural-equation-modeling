@@ -11,7 +11,8 @@ Running `make all` creates:
 - `indirect_effects.csv`
 - `r_squared.csv`
 - `missingness_summary.csv`
+- [Missingness sensitivity](missingness_sensitivity.csv): fully standardized loadings with and without predictors of item nonresponse, plus differences calculated before rounding.
 - `residual_variances.csv`
 - `modification_indices.csv`
 
-Generated tables and fitted model objects are ignored by Git because the end-to-end workflow recreates them deterministically. The scripts are the authoritative source, and GitHub Actions validates their production.
+Aggregate results are published; fitted models and record-level inputs are not. The fit tables use `_scaled` for values derived from the scaled test statistic, including CFI, TLI, RMSEA and its limits. SRMR is reported separately. The scripts regenerate the tables in GitHub Actions.
