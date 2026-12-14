@@ -11,8 +11,8 @@ A structural coefficient is difficult to interpret when the latent constructs ar
 ## Reporting priorities
 
 1. Report the measurement model before the structural paths.
-2. Provide robust global-fit indices and parameter-level estimates.
-3. Describe missingness and the assumptions behind FIML.
+2. Report scaled CFI, TLI and RMSEA, ordinary SRMR, and robust parameter standard errors.
+3. Describe missingness and the assumptions behind FIML. Inspect the [loading sensitivity check](../outputs/missingness_sensitivity.csv) before interpreting the pooled measurement model.
 4. Report specific indirect effects with confidence intervals.
 5. Avoid selecting paths solely from modification indices.
 6. Separate association, mediation language, and causal claims.

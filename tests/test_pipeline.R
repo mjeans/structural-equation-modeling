@@ -31,6 +31,23 @@ stopifnot(fitMeasures(pooled_fit, "rmsea.scaled") < 0.06)
 stopifnot(all(standardized_loadings(pooled_fit)$std.all > 0.50))
 stopifnot(all(composite_reliability(pooled_fit)$composite_reliability > 0.75))
 
+reported <- fit_summary_row(pooled_fit, "test")
+stopifnot(isTRUE(all.equal(
+  as.numeric(reported[c("cfi_scaled", "tli_scaled", "rmsea_scaled", "srmr")]),
+  as.numeric(fitMeasures(pooled_fit, c("cfi.scaled", "tli.scaled", "rmsea.scaled", "srmr")))
+)))
+augmented_fit <- fit_auxiliary_cfa(test_data_one, measurement_model)
+stopifnot(lavInspect(augmented_fit, "converged"),
+          setequal(lavNames(augmented_fit, "ov.x"), c("high_school", "baseline_z", "low_baseline")))
+paired <- compare_cfa_loadings(pooled_fit, augmented_fit)
+stopifnot(nrow(paired) == length(measurement_items),
+          setequal(paired$indicator, measurement_items),
+          all(abs(paired$change) < 0.05),
+          all(paired$change == paired$auxiliary - paired$pooled))
+bad <- test_data_one
+bad$baseline_z[1] <- NA_real_
+stopifnot(inherits(try(fit_auxiliary_cfa(bad, measurement_model), silent = TRUE), "try-error"))
+
 configural_fit <- cfa(
   measurement_model,
   data = test_data_one,
@@ -61,8 +78,8 @@ scalar_fit <- cfa(
   std.lv = TRUE
 )
 invariance <- measurement_invariance_table(configural_fit, metric_fit, scalar_fit)
-stopifnot(abs(invariance$delta_cfi[invariance$model == "metric"]) < 0.02)
-stopifnot(abs(invariance$delta_cfi[invariance$model == "scalar"]) < 0.02)
+stopifnot(abs(invariance$delta_cfi_scaled[invariance$model == "metric"]) < 0.02)
+stopifnot(abs(invariance$delta_cfi_scaled[invariance$model == "scalar"]) < 0.02)
 
 sem_fit <- sem(
   structural_model,

@@ -31,7 +31,7 @@ Measurement invariance is evaluated across middle- and high-school groups. Passi
 
 ## Missing data
 
-The workflow uses FIML under a missing-at-random assumption conditional on included variables. That assumption cannot be proven from observed data. Real analyses should describe missingness, add relevant auxiliary variables where justified, and perform sensitivity analyses.
+FIML relies on a missing-at-random assumption conditional on modeled variables. This cannot be proven from observed data. The pooled CFA omits baseline performance and grade, which influence nonresponse in this simulation. The [sensitivity fit](analysis-plan.md#missingness-sensitivity) adds those predictors and the generator's low-baseline indicator; [paired loading changes](../outputs/missingness_sensitivity.csv) do not establish absence of bias. The structural model already includes baseline and grade.
 
 ## Limitations
 

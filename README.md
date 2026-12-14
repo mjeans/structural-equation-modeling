@@ -21,16 +21,18 @@ The workflow separates that question into two stages:
 
 Read the [executed measurement and structural-model report](outputs/report.md), including standardized loading/path intervals, aggregate results, diagnostics, and limitations.
 
+**Do the loadings change when the model accounts for predictors of missing survey responses?** Adding grade, baseline performance and a low-baseline indicator changed none of the 11 standardized loadings by more than 0.002682 (`support_3`: 0.713685 to 0.711003). [Inspect all 11 pairs](outputs/missingness_sensitivity.csv) and [the assumptions](docs/analysis-plan.md#missingness-sensitivity). Small changes in this simulation do not establish that real nonresponse is ignorable.
+
 ![Standardized factor loadings and model-based confidence intervals](assets/loading-intervals.svg)
 
 GitHub Actions regenerates the complete 2,400-record dataset and executes every model and test. The validated reference run produced:
 
-| Analysis | CFI | TLI | RMSEA | SRMR |
+| Analysis | Scaled CFI | Scaled TLI | Scaled RMSEA | SRMR |
 |---|---:|---:|---:|---:|
 | Three-factor pooled CFA | 0.998 | 0.997 | 0.015 | 0.012 |
 | Structural equation model | 0.998 | 0.998 | 0.013 | 0.015 |
 
-The scalar-invariance step changed CFI and RMSEA by less than 0.001. The serial indirect association from support through engagement and confidence to follow-up achievement was 1.184 (`p < .001`). Diagnostics examined 17 residual variances, found no negative variances, and retained one modification index above 10 for transparent review rather than automatically respecifying the model.
+The scalar-invariance step changed scaled CFI and scaled RMSEA by less than 0.001. The serial indirect association from support through engagement and confidence to follow-up achievement was 1.184 (`p < .001`). Diagnostics examined 17 residual variances, found no negative variances, and retained one modification index above 10 for transparent review rather than automatically respecifying the model.
 
 The excellent fit is expected because the synthetic data were generated from the prespecified structure. It demonstrates correct implementation and recovery under known conditions; it is not evidence that comparable fit should be expected in real data.
 

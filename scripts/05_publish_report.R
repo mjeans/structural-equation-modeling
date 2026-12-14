@@ -30,13 +30,21 @@ publish_plot(forest(paths, "Adjusted structural associations", "Standardized pat
              "assets/path-intervals.svg", "Standardized structural paths",
              "Conditional associations and 95 percent model-based intervals, not causal effects.", width = 12, height = 7)
 fits <- rbind(read.csv("outputs/cfa_fit_indices.csv"), read.csv("outputs/sem_fit_indices.csv"))
+sensitivity <- read.csv("outputs/missingness_sensitivity.csv")
+largest <- sensitivity[which.max(abs(sensitivity$change)), ]
 write_research_report(c("# Executed measurement and structural-model report", "",
   "## Question and population", "",
   "Do 11 continuous survey indicators recover support, engagement, and confidence, and how are these latent constructs associated with later achievement? The 2,400 records are synthetic; the generating structure is known. Robust maximum likelihood with FIML handles incomplete continuous indicators under the modeled missing-at-random assumptions.", "",
-  "## Measurement evidence", "", md_table(fits[, c("model", "cfi", "tli", "rmsea", "srmr")]), "",
+  "## Measurement evidence", "",
+  "MLR supplies robust standard errors. The global fit summaries use lavaan's scaled indices, not its separate .robust variants. SRMR is unscaled.", "",
+  md_table(fits[, c("model", "cfi_scaled", "tli_scaled", "rmsea_scaled", "srmr")]), "",
   "![Standardized loading estimates and intervals](../assets/loading-intervals.svg)", "",
   md_table(loadings), "", "### Group comparability", "", md_table(read.csv("outputs/measurement_invariance.csv")), "",
   "[Composite reliability](reliability.csv) and [indicator missingness](missingness_summary.csv). Excellent fit is expected under the data-generating model, not a promise of comparable real-data fit.", "",
+  "### What if the measurement model includes predictors of missingness?", "",
+  "The pooled CFA omits grade and baseline performance, which affect simulated item nonresponse. A second fit regresses all three factors on grade, baseline score and the indicator for a baseline z score below -0.5. It uses the same indicators, records and FIML estimator.", "",
+  sprintf("Across %d fully standardized loadings, the largest absolute change was %.6f (%s). Changes are calculated before rounding, auxiliary minus pooled.", nrow(sensitivity), abs(largest$change), largest$indicator), "",
+  "[All paired loadings](missingness_sensitivity.csv) · [Assumptions](../docs/analysis-plan.md). Differences can reflect conditioning and standardization as well as missingness. This check does not establish absence of bias or test the missing-at-random assumption.", "",
   "## Structural associations", "", "![Standardized paths and uncertainty](../assets/path-intervals.svg)", "", md_table(paths), "",
   "### Indirect associations (unstandardized scale)", "", md_table(read.csv("outputs/indirect_effects.csv")[, c("lhs", "est", "se", "ci.lower", "ci.upper")]), "",
   "The indirect-effect table uses unstandardized estimates and matching unstandardized intervals. The plots use standardizedSolution estimates and corresponding standardized-scale SEs. Neither uses bootstrap intervals.", "",

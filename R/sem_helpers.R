@@ -8,14 +8,14 @@ fit_summary_row <- function(fit, model_name) {
   values <- lavaan::fitMeasures(fit, required_fit_measures)
   data.frame(
     model = model_name,
-    chisq = unname(values[["chisq.scaled"]]),
-    df = unname(values[["df.scaled"]]),
-    p_value = unname(values[["pvalue.scaled"]]),
-    cfi = unname(values[["cfi.scaled"]]),
-    tli = unname(values[["tli.scaled"]]),
-    rmsea = unname(values[["rmsea.scaled"]]),
-    rmsea_lower = unname(values[["rmsea.ci.lower.scaled"]]),
-    rmsea_upper = unname(values[["rmsea.ci.upper.scaled"]]),
+    chisq_scaled = unname(values[["chisq.scaled"]]),
+    df_scaled = unname(values[["df.scaled"]]),
+    p_value_scaled = unname(values[["pvalue.scaled"]]),
+    cfi_scaled = unname(values[["cfi.scaled"]]),
+    tli_scaled = unname(values[["tli.scaled"]]),
+    rmsea_scaled = unname(values[["rmsea.scaled"]]),
+    rmsea_lower_scaled = unname(values[["rmsea.ci.lower.scaled"]]),
+    rmsea_upper_scaled = unname(values[["rmsea.ci.upper.scaled"]]),
     srmr = unname(values[["srmr"]]),
     stringsAsFactors = FALSE
   )
@@ -58,9 +58,39 @@ composite_reliability <- function(fit) {
 measurement_invariance_table <- function(configural, metric, scalar) {
   fits <- list(configural = configural, metric = metric, scalar = scalar)
   table <- do.call(rbind, Map(fit_summary_row, fits, names(fits)))
-  table$delta_cfi <- c(NA_real_, diff(table$cfi))
-  table$delta_rmsea <- c(NA_real_, diff(table$rmsea))
+  table$delta_cfi_scaled <- c(NA_real_, diff(table$cfi_scaled))
+  table$delta_rmsea_scaled <- c(NA_real_, diff(table$rmsea_scaled))
   round_numeric(table)
+}
+
+# A conditional (MIMIC) sensitivity fit, not a replacement for the pooled CFA.
+# Include the actual step in missingness risk as well as continuous baseline.
+fit_auxiliary_cfa <- function(data, model) {
+  stopifnot(!anyNA(data[c("baseline_z", "high_school")]))
+  data$low_baseline <- as.integer(data$baseline_z < -0.5)
+  predictors <- "baseline_z + low_baseline + high_school"
+  augmented <- paste(model, paste(c("support", "engagement", "confidence"),
+                                  "~", predictors, collapse = "\n"), sep = "\n")
+  lavaan::cfa(augmented, data = data, estimator = "MLR", missing = "fiml",
+              meanstructure = TRUE, std.lv = TRUE, fixed.x = TRUE)
+}
+
+compare_cfa_loadings <- function(pooled, auxiliary) {
+  extract <- function(fit, name) {
+    table <- lavaan::standardizedSolution(fit, type = "std.all", se = FALSE,
+                                          zstat = FALSE, pvalue = FALSE, ci = FALSE)
+    table <- table[table$op == "=~", c("lhs", "rhs", "est.std")]
+    names(table) <- c("factor", "indicator", name)
+    stopifnot(!anyDuplicated(table$indicator))
+    table
+  }
+  stopifnot(identical(lavaan::lavInspect(pooled, "case.idx"),
+                      lavaan::lavInspect(auxiliary, "case.idx")))
+  paired <- merge(extract(pooled, "pooled"), extract(auxiliary, "auxiliary"),
+                  by = c("factor", "indicator"), all = TRUE)
+  stopifnot(!anyNA(paired), all(is.finite(paired$pooled)), all(is.finite(paired$auxiliary)))
+  paired$change <- paired$auxiliary - paired$pooled
+  paired
 }
 
 missingness_summary <- function(data, variables) {

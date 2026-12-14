@@ -6,7 +6,9 @@ Do 11 continuous survey indicators recover support, engagement, and confidence, 
 
 ## Measurement evidence
 
-| model | cfi | tli | rmsea | srmr |
+MLR supplies robust standard errors. The global fit summaries use lavaan's scaled indices, not its separate .robust variants. SRMR is unscaled.
+
+| model | cfi_scaled | tli_scaled | rmsea_scaled | srmr |
 | --- | --- | --- | --- | --- |
 | pooled_cfa | 0.998 | 0.997 | 0.015 | 0.012 |
 | structural_model | 0.998 | 0.998 | 0.013 | 0.015 |
@@ -29,13 +31,21 @@ Do 11 continuous survey indicators recover support, engagement, and confidence, 
 
 ### Group comparability
 
-| model | chisq | df | p_value | cfi | tli | rmsea | rmsea_lower | rmsea_upper | srmr | delta_cfi | delta_rmsea |
+| model | chisq_scaled | df_scaled | p_value_scaled | cfi_scaled | tli_scaled | rmsea_scaled | rmsea_lower_scaled | rmsea_upper_scaled | srmr | delta_cfi_scaled | delta_rmsea_scaled |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | configural | 104.944 | 82 | 0.045 | 0.998 | 0.997 | 0.015 | 0.003 | 0.023 | 0.017 | Not reported | Not reported |
 | metric | 112.819 | 90 | 0.052 | 0.998 | 0.997 | 0.015 | 0.000 | 0.022 | 0.019 | 0 | -0.001 |
 | scalar | 123.832 | 98 | 0.040 | 0.997 | 0.997 | 0.015 | 0.003 | 0.022 | 0.019 | 0 | 0.000 |
 
 [Composite reliability](reliability.csv) and [indicator missingness](missingness_summary.csv). Excellent fit is expected under the data-generating model, not a promise of comparable real-data fit.
+
+### What if the measurement model includes predictors of missingness?
+
+The pooled CFA omits grade and baseline performance, which affect simulated item nonresponse. A second fit regresses all three factors on grade, baseline score and the indicator for a baseline z score below -0.5. It uses the same indicators, records and FIML estimator.
+
+Across 11 fully standardized loadings, the largest absolute change was 0.002682 (support_3). Changes are calculated before rounding, auxiliary minus pooled.
+
+[All paired loadings](missingness_sensitivity.csv) <U+00B7> [Assumptions](../docs/analysis-plan.md). Differences can reflect conditioning and standardization as well as missingness. This check does not establish absence of bias or test the missing-at-random assumption.
 
 ## Structural associations
 

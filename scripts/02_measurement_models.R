@@ -57,8 +57,10 @@ scalar_cfa <- cfa(
   std.lv = TRUE
 )
 
+auxiliary_cfa <- fit_auxiliary_cfa(sem_data, measurement_model)
 fits <- list(
   pooled_cfa = pooled_cfa,
+  auxiliary_cfa = auxiliary_cfa,
   configural_cfa = configural_cfa,
   metric_cfa = metric_cfa,
   scalar_cfa = scalar_cfa
@@ -69,6 +71,11 @@ if (!all(vapply(fits, lavInspect, logical(1), what = "converged"))) {
 }
 
 saveRDS(fits, "artifacts/measurement_models.rds")
+
+sensitivity <- compare_cfa_loadings(pooled_cfa, auxiliary_cfa)
+stopifnot(setequal(sensitivity$indicator, measurement_items))
+write.csv(round_numeric(sensitivity, 6L), "outputs/missingness_sensitivity.csv",
+          row.names = FALSE)
 
 write.csv(
   fit_summary_row(pooled_cfa, "pooled_cfa"),
@@ -98,14 +105,14 @@ write.csv(
 )
 
 cat(sprintf(
-  "Pooled CFA: CFI %.3f | TLI %.3f | RMSEA %.3f | SRMR %.3f\n",
+  "Pooled CFA: scaled CFI %.3f | scaled TLI %.3f | scaled RMSEA %.3f | SRMR %.3f\n",
   fitMeasures(pooled_cfa, "cfi.scaled"),
   fitMeasures(pooled_cfa, "tli.scaled"),
   fitMeasures(pooled_cfa, "rmsea.scaled"),
   fitMeasures(pooled_cfa, "srmr")
 ))
 cat(sprintf(
-  "Scalar step: delta CFI %.3f | delta RMSEA %.3f\n",
-  invariance$delta_cfi[invariance$model == "scalar"],
-  invariance$delta_rmsea[invariance$model == "scalar"]
+  "Scalar step: delta scaled CFI %.3f | delta scaled RMSEA %.3f\n",
+  invariance$delta_cfi_scaled[invariance$model == "scalar"],
+  invariance$delta_rmsea_scaled[invariance$model == "scalar"]
 ))

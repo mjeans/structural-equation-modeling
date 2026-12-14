@@ -56,10 +56,10 @@ write.csv(round_numeric(indirect_effects), "outputs/indirect_effects.csv", row.n
 write.csv(round_numeric(r_squared), "outputs/r_squared.csv", row.names = FALSE)
 
 cat(sprintf(
-  "Structural model: CFI %.3f | TLI %.3f | RMSEA %.3f | SRMR %.3f\n",
-  fit_indices$cfi,
-  fit_indices$tli,
-  fit_indices$rmsea,
+  "Structural model: scaled CFI %.3f | scaled TLI %.3f | scaled RMSEA %.3f | SRMR %.3f\n",
+  fit_indices$cfi_scaled,
+  fit_indices$tli_scaled,
+  fit_indices$rmsea_scaled,
   fit_indices$srmr
 ))
 cat(sprintf(
